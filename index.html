@@ -1,1 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MU Campus Mart</title>
+<style>
+:root{--bg:#f1f3f6;--card:#ffffff;--ink:#1d2a44;--mute:#667089;--line:#dde1e8;--acc:#fb641b;--accink:#ffffff;--ok:#1f7a4d;--err:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2b;--card:#1b2640;--ink:#f1eee4;--mute:#a1abc4;--line:#2d3a5c;--acc:#f0b429;--accink:#2a1d00;--ok:#5fd39a;--err:#ff8a80}}
+:root[data-theme="dark"]{--bg:#121a2b;--card:#1b2640;--ink:#f1eee4;--mute:#a1abc4;--line:#2d3a5c;--acc:#f0b429;--accink:#2a1d00;--ok:#5fd39a;--err:#ff8a80}
+html{color-scheme:light dark;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0}
+button,input{font:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:#2874f0;color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#2874f0;z-index:10}
+header h1{font-size:1.25rem}
+.who{display:flex;align-items:center;gap:8px;font-size:.85rem;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:10px 16px;background:var(--acc);color:var(--accink);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.btn.sm{padding:6px 12px}
+.btn:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.auth{max-width:420px;margin:32px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.auth h2{font-size:1.6rem;margin-bottom:4px}
+.auth p{color:var(--mute);margin:0 0 16px}
+label{display:block;font-weight:700;font-size:.85rem;margin:12px 0 4px}
+input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.msg{min-height:1.4em;margin:10px 0 0;font-size:.9rem}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs .btn{flex:1}
+.banner{background:var(--acc);color:var(--accink);padding:10px 14px;border-radius:10px;font-weight:700;margin-bottom:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:#2874f0;color:#fff;border-color:#2874f0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pic{font-size:3rem;text-align:center;background:var(--bg);border-radius:8px;padding:10px}
+.item h3{font-size:1rem}
+.cat{color:var(--mute);font-size:.8rem}
+.price{font-weight:700}
+.cart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.orders .o{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.note{color:var(--mute);font-size:.8rem;margin-top:16px}
+select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;margin-top:6px}
+.pic img{width:100%;height:110px;object-fit:cover;border-radius:6px;display:block}
+.cart h3{margin-bottom:8px}
+.tools{display:flex;gap:8px;margin-bottom:10px}
+.tools select{width:auto;margin:0}
+.item{position:relative}
+.heart{position:absolute;top:8px;right:8px;border:0;background:var(--card);border-radius:50%;width:32px;height:32px;cursor:pointer;color:#e0245e;font-size:1.1rem}
+.pic{cursor:pointer}
+.mrp{color:var(--mute);text-decoration:line-through;font-size:.85rem}
+.off{color:var(--ok);font-weight:700;font-size:.85rem}
+.rate{background:var(--ok);color:#fff;border-radius:4px;padding:0 6px;font-size:.8rem;font-weight:700;align-self:flex-start}
+dialog{max-width:420px;width:92%;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .btn{margin:6px 6px 0 0}
+.steps{display:flex;gap:4px;margin-top:6px;font-size:.75rem}
+.steps span{flex:1;text-align:center;padding:4px 2px;border-radius:6px;background:var(--bg);color:var(--mute)}
+.steps .on{background:var(--ok);color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>MU Campus Mart</h1>
+  <div class="who" id="who" hidden><button class="btn ghost sm" id="cartBtn" type="button">Cart (0)</button><span id="whoMail"></span><button class="btn ghost sm" id="adm" hidden>Admin</button><button class="btn ghost sm" id="out">Sign out</button></div>
+</header>
 
+<main class="wrap">
+  <section id="authView" class="auth" hidden>
+    <h2 id="authTitle">Sign in</h2>
+    <p>Only for MU students. Use your college email.</p>
+    <div class="tabs">
+      <button class="btn" id="tIn" type="button">Sign in</button>
+      <button class="btn ghost" id="tUp" type="button" style="color:var(--ink)">Create account</button>
+    </div>
+    <label for="em">Student email</label>
+    <input id="em" type="email" autocomplete="username" placeholder="name@mu.edu.in">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+    <div id="pw2Box" hidden>
+      <label for="pw2">Confirm password</label>
+      <input id="pw2" type="password" autocomplete="new-password">
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <button class="btn" id="go" type="button" style="width:100%;margin-top:8px">Sign in</button>
+  </section>
+
+  <section id="shopView" hidden>
+    <div class="banner">Order today. Delivered to campus within 1 day.</div>
+    <div class="tools"><input id="q" type="search" placeholder="Search for products" aria-label="Search for products"><select id="sort" aria-label="Sort"><option value="">Relevance</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="rt">Top rated</option></select></div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+
+    <div class="cart">
+      <h2>Your cart</h2>
+      <div id="cartList"></div>
+      <div class="row"><strong>Total</strong><strong id="total">₹0</strong></div>
+      <label for="addr">Hostel / block and room number</label>
+      <input id="addr" placeholder="e.g. Boys Hostel A, Room 214">
+      <label for="ph">Phone number</label>
+      <input id="ph" type="tel" placeholder="10-digit mobile number">
+      <label for="pay">Payment</label>
+      <select id="pay"><option>Cash on delivery</option><option>UPI on delivery</option></select>
+      <button class="btn" id="place" type="button" style="width:100%;margin-top:12px">Place order</button>
+      <p class="msg" id="shopMsg" role="status"></p>
+    </div>
+
+    <div class="orders">
+      <h2 style="margin-top:24px">My orders</h2>
+      <div id="orders"></div>
+    </div>
+  </section>
+
+  <section id="adminView" hidden>
+    <div class="cart">
+      <h2>Add an item</h2>
+      <label for="an">Item name</label><input id="an">
+      <label for="ac">Category</label>
+      <select id="ac"><option>Clothes</option><option>Watches</option><option>Groceries</option><option>Books</option><option>Bottles</option><option>Stationery</option></select>
+      <label for="ap">Price in rupees</label><input id="ap" type="number" min="1">
+      <label for="af">Photo</label><input id="af" type="file" accept="image/*">
+      <button class="btn" id="aAdd" type="button" style="width:100%;margin-top:12px">Add item</button>
+      <p class="msg" id="aMsg" role="status"></p>
+    </div>
+    <div class="cart"><h3>Items in shop</h3><div id="admItems"></div></div>
+    <div class="cart"><h3>All orders</h3><div id="admOrders"></div></div>
+  </section>
+
+  <p class="note">Prototype: accounts, items and orders are saved only in this browser. A real launch needs a server so passwords and orders are stored securely.</p>
+</main>
+<dialog id="dlg"></dialog>
+
+<script>
+/* Change this list to your real college email domain(s). */
+var ALLOWED_DOMAINS=["mu.edu.in"];
+
+var SEED=[
+ {id:1,n:"Cotton T-shirt",c:"Clothes",p:399,e:"👕"},
+ {id:2,n:"Campus Hoodie",c:"Clothes",p:899,e:"🧥"},
+ {id:3,n:"Blue Jeans",c:"Clothes",p:1099,e:"👖"},
+ {id:4,n:"Analog Watch",c:"Watches",p:1499,e:"⌚"},
+ {id:5,n:"Digital Sports Watch",c:"Watches",p:999,e:"⏱️"},
+ {id:6,n:"Rice 5 kg",c:"Groceries",p:349,e:"🍚"},
+ {id:7,n:"Instant Noodles (6 pack)",c:"Groceries",p:120,e:"🍜"},
+ {id:8,n:"Snacks Combo",c:"Groceries",p:199,e:"🍪"},
+ {id:9,n:"Engineering Maths Textbook",c:"Books",p:550,e:"📘"},
+ {id:10,n:"Ruled Notebook (pack of 5)",c:"Books",p:225,e:"📓"},
+ {id:11,n:"Steel Water Bottle 1 L",c:"Bottles",p:349,e:"🥤"},
+ {id:12,n:"Insulated Flask",c:"Bottles",p:599,e:"🍶"},
+ {id:13,n:"Pen Set (10 pens)",c:"Stationery",p:99,e:"🖊️"},
+ {id:14,n:"Geometry Box",c:"Stationery",p:149,e:"📐"},
+ {id:15,n:"Highlighters (4 colours)",c:"Stationery",p:89,e:"🖍️"}
+];
+var CATS=["All","Clothes","Watches","Groceries","Books","Bottles","Stationery","Wishlist"];
+var PRODUCTS=load("mu_products",null)||SEED;
+/* Emails that get the Admin panel. Change to your own. */
+var ADMINS=["admin@mu.edu.in"];
+var STATUS=["Placed","Packed","Out for delivery","Delivered"];
+function isAdmin(){return !!session&&ADMINS.indexOf(session)>-1}
+function mrpOf(p){return p.mrp||Math.round(p.p*(1.2+(p.id%4)*0.1)/10)*10}
+function rateOf(p){return(3.8+(p.id%12)/10).toFixed(1)}
+function wishKey(){return"mu_wish_"+session}
+function isWish(id){return load(wishKey(),[]).indexOf(id)>-1}
+function toggleWish(id){var w=load(wishKey(),[]),i=w.indexOf(id);if(i>-1)w.splice(i,1);else w.push(id);save(wishKey(),w);drawShop()}
+function cancelOrder(id){var all=load("mu_orders",[]);all.forEach(function(o){if(o.id===id&&(o.status||"Placed")==="Placed")o.status="Cancelled"});save("mu_orders",all);drawOrders()}
+function openItem(p){
+  var d=$("dlg"),m=mrpOf(p);d.innerHTML="";
+  var pic=document.createElement("div");pic.className="pic";
+  if(p.img){var im=document.createElement("img");im.src=p.img;im.alt=p.n;pic.style.padding="0";pic.appendChild(im)}else pic.textContent=p.e;
+  var h=document.createElement("h2");h.textContent=p.n;
+  var info=document.createElement("p");info.textContent="₹"+p.p+" (MRP ₹"+m+", "+Math.round(100-p.p*100/m)+"% off) · "+rateOf(p)+" ★ · "+p.c;
+  var del=document.createElement("p");del.className="off";del.textContent="Free campus delivery by tomorrow";
+  function mk(t,fn,gh){var b=document.createElement("button");b.type="button";b.className="btn"+(gh?" ghost":"");if(gh)b.style.color="var(--ink)";b.textContent=t;b.onclick=fn;return b}
+  var add=function(){cart[p.id]=(cart[p.id]||0)+1;drawCart();d.close()};
+  d.appendChild(pic);d.appendChild(h);d.appendChild(info);d.appendChild(del);
+  d.appendChild(mk("Add to cart",add));
+  d.appendChild(mk("Buy now",function(){add();$("place").scrollIntoView({behavior:"smooth"})}));
+  d.appendChild(mk("Close",function(){d.close()},true));
+  d.showModal();
+}
+var $=function(i){return document.getElementById(i)};
+var mode="in",cat="All",cart={},session=null,adminOpen=false;
+
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+function toHex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return("0"+b.toString(16)).slice(-2)}).join("")}
+async function hash(pw,salt){
+  var data=new TextEncoder().encode(salt+":"+pw);
+  return toHex(await crypto.subtle.digest("SHA-256",data));
+}
+function newSalt(){var a=new Uint8Array(16);crypto.getRandomValues(a);return toHex(a)}
+
+function validMail(e){
+  var m=/^[^\s@]+@([^\s@]+\.[^\s@]+)$/.exec(e);
+  if(!m)return"Enter a valid email address.";
+  var d=m[1].toLowerCase();
+  var ok=ALLOWED_DOMAINS.some(function(a){return d===a||d.slice(-(a.length+1))==="."+a});
+  return ok?"":"Use your MU student email ending in @"+ALLOWED_DOMAINS[0]+".";
+}
+function say(el,t,k){el.textContent=t;el.className="msg "+(k||"")}
+
+function setMode(m){
+  mode=m;
+  var up=m==="up";
+  $("authTitle").textContent=up?"Create account":"Sign in";
+  $("go").textContent=up?"Create account":"Sign in";
+  $("pw2Box").hidden=!up;
+  $("tIn").className="btn"+(up?" ghost":"");
+  $("tUp").className="btn"+(up?"":" ghost");
+  $("tIn").style.color=up?"var(--ink)":"";
+  $("tUp").style.color=up?"":"var(--ink)";
+  $("pw").autocomplete=up?"new-password":"current-password";
+  say($("msg"),"");
+}
+
+async function submit(){
+  var email=$("em").value.trim().toLowerCase(),pw=$("pw").value,msg=$("msg");
+  var bad=validMail(email);
+  if(bad)return say(msg,bad,"err");
+  if(pw.length<8)return say(msg,"Password must be at least 8 characters.","err");
+  var users=load("mu_users",{});
+  if(mode==="up"){
+    if(pw!==$("pw2").value)return say(msg,"Passwords do not match.","err");
+    if(users[email])return say(msg,"This email already has an account. Sign in instead.","err");
+    var salt=newSalt();
+    users[email]={salt:salt,h:await hash(pw,salt)};
+    save("mu_users",users);
+  }else{
+    var u=users[email];
+    if(!u||u.h!==await hash(pw,u.salt))return say(msg,"Email or password is incorrect.","err");
+  }
+  session=email;save("mu_session",email);
+  $("pw").value="";$("pw2").value="";
+  render();
+}
+
+function signOut(){session=null;cart={};adminOpen=false;save("mu_session",null);render()}
+
+function render(){
+  var inn=!!session;
+  if(adminOpen&&!isAdmin())adminOpen=false;
+  $("authView").hidden=inn;$("shopView").hidden=!inn||adminOpen;$("adminView").hidden=!inn||!adminOpen;$("who").hidden=!inn;
+  $("adm").hidden=!isAdmin();$("adm").textContent=adminOpen?"Shop":"Admin";
+  if(inn){$("whoMail").textContent=session;drawShop();if(adminOpen)drawAdmin()}
+  else say($("msg"),"");
+}
+
+function drawShop(){
+  $("chips").innerHTML="";
+  CATS.forEach(function(c){
+    var b=document.createElement("button");
+    b.className="chip";b.type="button";b.textContent=c;b.setAttribute("aria-pressed",c===cat);
+    b.onclick=function(){cat=c;drawShop()};
+    $("chips").appendChild(b);
+  });
+  var g=$("grid");g.innerHTML="";
+  var term=$("q").value.trim().toLowerCase();
+  var list=PRODUCTS.filter(function(p){return(cat==="All"||(cat==="Wishlist"?isWish(p.id):p.c===cat))&&p.n.toLowerCase().indexOf(term)>-1});
+  var so=$("sort").value;
+  if(so==="lo")list.sort(function(a,b){return a.p-b.p});
+  if(so==="hi")list.sort(function(a,b){return b.p-a.p});
+  if(so==="rt")list.sort(function(a,b){return rateOf(b)-rateOf(a)});
+  if(!list.length)g.innerHTML='<p class="cat">No items found.</p>';
+  list.forEach(function(p){
+    var d=document.createElement("div");d.className="item";
+    d.innerHTML='<div class="pic" aria-hidden="true">'+p.e+'</div><h3></h3><div class="cat"></div><div><span class="price">₹'+p.p+'</span> <span class="mrp">₹'+mrpOf(p)+'</span> <span class="off">'+Math.round(100-p.p*100/mrpOf(p))+'% off</span></div><span class="rate">'+rateOf(p)+' ★</span>';
+    d.querySelector("h3").textContent=p.n;d.querySelector(".cat").textContent=p.c;
+    if(p.img){var im=document.createElement("img"),pc=d.querySelector(".pic");im.src=p.img;im.alt=p.n;pc.textContent="";pc.style.padding="0";pc.appendChild(im)}
+    var b=document.createElement("button");b.className="btn";b.type="button";b.textContent="Add to cart";
+    b.onclick=function(){cart[p.id]=(cart[p.id]||0)+1;drawCart()};
+    var hb=document.createElement("button");hb.type="button";hb.className="heart";hb.textContent=isWish(p.id)?"♥":"♡";hb.setAttribute("aria-label","Wishlist");hb.onclick=function(){toggleWish(p.id)};d.appendChild(hb);
+    d.querySelector(".pic").onclick=function(){openItem(p)};
+    d.appendChild(b);g.appendChild(d);
+  });
+  drawCart();drawOrders();
+}
+
+function drawCart(){
+  var l=$("cartList");l.innerHTML="";var t=0,n=0;
+  PRODUCTS.forEach(function(p){
+    var q=cart[p.id];if(!q)return;n++;t+=q*p.p;
+    var r=document.createElement("div");r.className="row";
+    r.innerHTML='<span></span><span class="qty"><button type="button" aria-label="Remove one">−</button><span>'+q+'</span><button type="button" aria-label="Add one">+</button><strong>₹'+q*p.p+'</strong></span>';
+    r.firstChild.textContent=p.e+" "+p.n;
+    var bs=r.querySelectorAll("button");
+    bs[0].onclick=function(){cart[p.id]--;if(!cart[p.id])delete cart[p.id];drawCart()};
+    bs[1].onclick=function(){cart[p.id]++;drawCart()};
+    l.appendChild(r);
+  });
+  if(!n)l.innerHTML='<p class="cat">Your cart is empty. Add something from above.</p>';
+  $("total").textContent="₹"+t;
+  $("cartBtn").textContent="Cart ("+n+")";
+}
+
+function drawOrders(){
+  var all=load("mu_orders",[]).filter(function(o){return o.by===session}).reverse();
+  var box=$("orders");box.innerHTML="";
+  if(!all.length){box.innerHTML='<p class="cat">No orders yet.</p>';return}
+  all.forEach(function(o){
+    var d=document.createElement("div");d.className="o";
+    d.textContent="Order #"+o.id+" · ₹"+o.total+" · "+o.lines+" · Arrives by "+o.by1;
+    var st=document.createElement("div"),cur=STATUS.indexOf(o.status||"Placed");st.className="steps";
+    if(o.status==="Cancelled")st.textContent="Cancelled";
+    else STATUS.forEach(function(x,i){var s=document.createElement("span");s.textContent=x;if(i<=cur)s.className="on";st.appendChild(s)});
+    d.appendChild(st);
+    if((o.status||"Placed")==="Placed"){var cb=document.createElement("button");cb.className="btn sm";cb.type="button";cb.style.marginTop="8px";cb.textContent="Cancel order";cb.onclick=function(){cancelOrder(o.id)};d.appendChild(cb)}
+    box.appendChild(d);
+  });
+}
+
+function place(){
+  var ids=Object.keys(cart);
+  if(!ids.length)return say($("shopMsg"),"Add at least one item first.","err");
+  var ad=$("addr").value.trim(),ph=$("ph").value.trim();
+  if(!ad)return say($("shopMsg"),"Enter your hostel or block and room number.","err");
+  if(!/^[0-9]{10}$/.test(ph))return say($("shopMsg"),"Enter a 10-digit phone number.","err");
+  var total=0,lines=[];
+  ids.forEach(function(i){var p=PRODUCTS.filter(function(x){return x.id==i})[0];total+=p.p*cart[i];lines.push(cart[i]+"× "+p.n)});
+  var orders=load("mu_orders",[]);
+  var due=new Date(Date.now()+24*3600*1000).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"});
+  orders.push({id:1000+orders.length+1,by:session,total:total,lines:lines.join(", "),by1:due,addr:ad,phone:ph,pay:$("pay").value,status:"Placed"});
+  save("mu_orders",orders);cart={};
+  say($("shopMsg"),"Order placed. It will reach campus within 1 day.","ok");
+  drawCart();drawOrders();
+}
+
+function readPhoto(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.7))};im.src=r.result};r.readAsDataURL(file)}
+function addItem(){
+  var n=$("an").value.trim(),pr=Number($("ap").value),f=$("af").files[0],m=$("aMsg");
+  if(!n||!(pr>0))return say(m,"Enter an item name and a price.","err");
+  var fin=function(img){
+    PRODUCTS.push({id:Date.now(),n:n,c:$("ac").value,p:pr,e:"🛍️",img:img||""});
+    save("mu_products",PRODUCTS);
+    $("an").value="";$("ap").value="";$("af").value="";
+    say(m,"Item added.","ok");drawAdmin();drawShop();
+  };
+  if(f)readPhoto(f,fin);else fin("");
+}
+function drawAdmin(){
+  var L=$("admItems");L.innerHTML="";
+  PRODUCTS.forEach(function(p,i){
+    var r=document.createElement("div");r.className="row";
+    var s=document.createElement("span");s.textContent=p.e+" "+p.n+" · ₹"+p.p;
+    var b=document.createElement("button");b.className="btn sm";b.type="button";b.textContent="Delete";
+    b.onclick=function(){PRODUCTS.splice(i,1);save("mu_products",PRODUCTS);drawAdmin();drawShop()};
+    r.appendChild(s);r.appendChild(b);L.appendChild(r);
+  });
+  var all=load("mu_orders",[]),O=$("admOrders");O.innerHTML="";
+  if(!all.length)O.innerHTML='<p class="cat">No orders yet.</p>';
+  all.map(function(o,i){return i}).reverse().forEach(function(i){
+    var o=all[i],d=document.createElement("div"),t=document.createElement("div"),s=document.createElement("select");
+    d.className="o";
+    t.textContent="#"+o.id+" · "+o.by+" · ₹"+o.total+" · "+o.lines+" · "+(o.addr||"")+" · "+(o.phone||"")+" · "+(o.pay||"");
+    STATUS.concat(["Cancelled"]).forEach(function(x){var op=document.createElement("option");op.textContent=x;s.appendChild(op)});
+    s.value=o.status||"Placed";
+    s.onchange=function(){all[i].status=s.value;save("mu_orders",all)};
+    d.appendChild(t);d.appendChild(s);O.appendChild(d);
+  });
+}
+$("adm").onclick=function(){adminOpen=!adminOpen;render()};
+$("aAdd").onclick=addItem;
+$("q").oninput=drawShop;
+$("sort").onchange=drawShop;
+$("cartBtn").onclick=function(){if(adminOpen){adminOpen=false;render()}$("place").scrollIntoView({behavior:"smooth"})};
+$("tIn").onclick=function(){setMode("in")};
+$("tUp").onclick=function(){setMode("up")};
+$("go").onclick=submit;
+$("pw").addEventListener("keydown",function(e){if(e.key==="Enter"&&mode==="in")submit()});
+$("out").onclick=signOut;
+$("place").onclick=place;
+session=load("mu_session",null);
+setMode("in");render();
+</script>
+</body>
+</html>
